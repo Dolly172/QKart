@@ -1,4 +1,3 @@
 {
-    "port": 8082,
-    "jwtSecret": "DeveloperSecretForEvaluationDoNotHardCodeLikeThisInRealLifeProductionApplications"
+    "port": 8082
 }

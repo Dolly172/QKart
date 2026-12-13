@@ -4,7 +4,7 @@ const { handleError } = require("../utils");
 var { users } = require("../db");
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
-const config = require("../config.json");
+const jwtSecret = process.env.JWT_SECRET;
 
 router.post("/register", (req, res) => {
   console.log(`GET request to "/auth/register" received for user}`);
@@ -68,7 +68,7 @@ router.post("/login", (req, res) => {
         message: "Password is incorrect",
       });
     }
-    const token = jwt.sign({ username: user.username }, config.jwtSecret, {
+    const token = jwt.sign({ username: user.username }, jwtSecret, {
       expiresIn: "6h",
     });
 

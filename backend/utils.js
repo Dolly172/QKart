@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const config = require('./config.json');
+const jwtSecret = process.env.JWT_SECRET;
 var { users, products } = require('./db');
 
 // UTILS
@@ -23,7 +23,7 @@ const verifyAuth = (req, res, next) => {
     ) {
         jwt.verify(
             req.headers.authorization.split(' ')[1],
-            config.jwtSecret,
+            jwtSecret,
             {},
             (err, payload) => {
                 if (err) {
