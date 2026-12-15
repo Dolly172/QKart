@@ -24,7 +24,7 @@ pipeline {
                     set -e
 
                     docker build -t "$BACKEND_IMAGE" ./backend
-                    docker build -t "$FRONTEND_IMAGE" ./frontend
+                    docker build -t "$FRONTEND_IMAGE" .
                 '''
             }
         }
