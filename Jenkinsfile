@@ -64,7 +64,7 @@ pipeline {
             }
         }
 
-        stage('Verify Deployment') {
+stage('Verify Deployment') {
             steps {
                 sh '''
                     set -e
@@ -72,10 +72,21 @@ pipeline {
                     kubectl get deployments
                     kubectl get pods
 
-                    curl -fsS http://localhost:30798/ > /dev/null
-                    curl -fsS http://localhost:30798/api/v1/products > /dev/null
+                    echo "Waiting for QKart frontend and API to become healthy..."
 
-                    echo "QKart Kubernetes deployment verified successfully"
+                    for i in $(seq 1 12); do
+                        if curl -fsS --max-time 5 http://localhost:30798/ > /dev/null &&
+                           curl -fsS --max-time 5 http://localhost:30798/api/v1/products > /dev/null; then
+                            echo "QKart frontend and API are responding successfully"
+                            exit 0
+                        fi
+
+                        echo "Attempt $i failed. Retrying in 5 seconds..."
+                        sleep 5
+                    done
+
+                    echo "QKart deployment verification failed after 12 attempts"
+                    exit 1
                 '''
             }
         }
