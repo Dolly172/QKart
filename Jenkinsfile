@@ -90,5 +90,19 @@ stage('Verify Deployment') {
                 '''
             }
         }
+
+        stage('Ansible Health Check') {
+            steps {
+                sh '''
+                    set -e
+
+                    echo "Running Ansible health checks..."
+
+                    /usr/bin/ansible-playbook \
+                        -i ansible/inventory.ini \
+                        ansible/jenkins-health.yml
+                '''
+            }
+        }
     }
 }
