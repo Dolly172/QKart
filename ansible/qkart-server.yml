@@ -1,0 +1,40 @@
+---
+- name: Configure and verify QKart server
+  hosts: qkart_servers
+  become: true
+
+  tasks:
+    - name: Ensure required services are running
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop:
+        - docker
+        - k3s
+        - jenkins
+
+    - name: Check Kubernetes node readiness
+      ansible.builtin.command: kubectl get nodes
+      register: kubernetes_nodes
+      changed_when: false
+
+    - name: Display Kubernetes nodes
+      ansible.builtin.debug:
+        var: kubernetes_nodes.stdout_lines
+
+    - name: Verify QKart frontend
+      ansible.builtin.uri:
+        url: http://127.0.0.1:30798/
+        method: GET
+        status_code: 200
+
+    - name: Verify QKart backend API
+      ansible.builtin.uri:
+        url: http://127.0.0.1:30798/api/v1/products
+        method: GET
+        status_code: 200
+
+    - name: Display application health
+      ansible.builtin.debug:
+        msg: "QKart frontend and backend API are healthy."
