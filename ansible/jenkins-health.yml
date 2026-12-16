@@ -1,0 +1,39 @@
+---
+- name: Verify QKart deployment through Ansible
+  hosts: qkart_servers
+  connection: local
+
+  tasks:
+    - name: Check Docker, K3s and Jenkins services
+      ansible.builtin.command:
+        cmd: systemctl is-active docker k3s jenkins
+      register: service_status
+      changed_when: false
+
+    - name: Display service status
+      ansible.builtin.debug:
+        var: service_status.stdout_lines
+
+    - name: Verify QKart frontend
+      ansible.builtin.uri:
+        url: http://127.0.0.1:30798/
+        method: GET
+        status_code: 200
+      register: frontend_check
+      retries: 12
+      delay: 5
+      until: frontend_check.status == 200
+
+    - name: Verify QKart backend API
+      ansible.builtin.uri:
+        url: http://127.0.0.1:30798/api/v1/products
+        method: GET
+        status_code: 200
+      register: backend_check
+      retries: 12
+      delay: 5
+      until: backend_check.status == 200
+
+    - name: Report successful verification
+      ansible.builtin.debug:
+        msg: "QKart deployment verified successfully by Ansible."
